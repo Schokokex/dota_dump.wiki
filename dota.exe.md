@@ -1,0 +1,1 @@
+"C:\Program Files (x86)\Steam\steamapps\common\dota 2 beta\game\bin\win64\dota2.exe" -addon aa -tools -steam +dota_launch_custom_game aa dota +jointeam good
