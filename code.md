@@ -1,4 +1,5 @@
 ```cmd
+:: requires any wsl with git and openssh token
 @echo off
 cd %~dp0
 SETLOCAL
