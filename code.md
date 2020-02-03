@@ -1,32 +1,35 @@
-set dotadir=C:/steam/steamapps/common/dota 2 beta/
-set dumpdir=/home/jj/dota_dump
+```cmd
+@echo off
+cd %~dp0
+SETLOCAL
 
-mkdir temp
-cd temp
-set tempdir=%cd%
+:: empty the git
+wsl rm -rf dota_dump/
+wsl git clone ssh://git@github.com/Jochnickel/dota_dump
+wsl rm -rf dota_dump/*
 
-ssh jj22.de cd %dumpdir%; git pull
 
-scp jj22.de:%dumpdir%/scripts/vscripts/addon_game_mode.lua "%dotadir%game/dota_addons/dota_dumper/scripts/vscripts/"
-start "" "C:\steam\steamapps\common\dota 2 beta\game\bin\win64\dota2.exe" -enable_addons -console +dota_launch_custom_game dota_dumper dota
-scp jj22.de:%dumpdir%/filelist.txt ./
-ssh jj22.de cd %dumpdir%; rm -rf *
+:: run dota2, which will create dump files
+wsl rm -rf "/mnt/c/Program Files (x86)/Steam/steamapps/common/dota 2 beta/game/dota_addons/dota_dump/"
+wsl mkdir -p "/mnt/c/Program Files (x86)/Steam/steamapps/common/dota 2 beta/game/dota_addons/dota_dump/scripts/vscripts/"; cp "dota_dump/.addon_game_mode.lua" "/mnt/c/Program Files (x86)/Steam/steamapps/common/dota 2 beta/game/dota_addons/dota_dump/scripts/vscripts/addon_game_mode.lua"
+start "" "C:\Program Files (x86)\Steam\steamapps\common\dota 2 beta\game\bin\win64\dota2.exe" -tools -condebug +dump_modifier_list +dota_launch_custom_game dota_dump dota
 
-scp ./filelist.txt jj22.de:%dumpdir%/
+:: copy regular files
+FOR /F "tokens=1,2" %%i in (dota_dump/.filelist.txt) do wsl mkdir -p "dota_dump/%%i"; cp "/mnt/c/Program Files (x86)/Steam/steamapps/common/dota 2 beta/%%i%%j" "./dota_dump/%%i%%j"
 
-for /F "tokens=1,2" %%a in (filelist.txt) do (
-ssh jj22.de mkdir -p %dumpdir%/%%a
-scp "%dotadir%%%a%%b" jj22.de:%dumpdir%/%%a
+:: wait for dota to finish and stop dota
+:S
+IF NOT EXIST "C:\Program Files (x86)\Steam\steamapps\common\dota 2 beta\game\dota_addons\dota_dump\DONE" (
+timeout /T 1
+GOTO S
 )
+taskkill /F /IM dota2.exe
 
-timeout /T 30 /NOBREAK
+:: copy dump files
+wsl cp "/mnt/c/Program Files (x86)/Steam/steamapps/common/dota 2 beta/game/dota/console.log" "./dota_dump/console.log"
+wsl cp -r "/mnt/c/Program Files (x86)/Steam/steamapps/common/dota 2 beta/game/dota_addons/dota_dump/" "./dota_dump/lua/"
 
-scp -r "%dotadir%game/dota_addons/dota_dumper/*" jj22.de:%dumpdir%/
+:: update git
+wsl cd dota_dump; git add .; git commit -m "Auto-Update from `date`"; git push
 
-ssh jj22.de cd /home/jj/dota_dump; git add .; git commit -m "\"Auto-Update from `date`\""; git push
-
-cd %tempdir%\..
-rmdir /S /Q temp
-
-timeout /T 15 /NOBREAK
-taskkill /IM dota2.exe
+::
