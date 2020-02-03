@@ -1,5 +1,6 @@
 ```cmd
 :: requires any wsl with git and openssh token
+:: .filenames.txt could potentially copy any file on the computer
 @echo off
 cd %~dp0
 SETLOCAL
