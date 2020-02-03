@@ -18,6 +18,7 @@ start "" "C:\Program Files (x86)\Steam\steamapps\common\dota 2 beta\game\bin\win
 FOR /F "tokens=1,2" %%i in (dota_dump/.filelist.txt) do wsl mkdir -p "dota_dump/%%i"; cp "/mnt/c/Program Files (x86)/Steam/steamapps/common/dota 2 beta/%%i%%j" "./dota_dump/%%i%%j"
 
 :: wait for dota to finish and stop dota
+start "" cmd /c "timeout /t 60 && echo timeout > "C:\Program Files (x86)\Steam\steamapps\common\dota 2 beta\game\dota_addons\dota_dump\DONE"
 :S
 IF NOT EXIST "C:\Program Files (x86)\Steam\steamapps\common\dota 2 beta\game\dota_addons\dota_dump\DONE" (
 timeout /T 1
