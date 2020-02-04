@@ -4,8 +4,7 @@ cd %~dp0
 SETLOCAL
 
 :: check for dota update
-comp /m "C:\Program Files (x86)\Steam\steamapps\common\dota 2 beta\game\dota\steam.inf" "steam.inf" && exit
-wsl cp "/mnt/c/Program Files (x86)/Steam/steamapps/common/dota 2 beta/game/dota/steam.inf" "./steam.inf"
+comp /m "C:\Program Files (x86)\Steam\steamapps\common\dota 2 beta\game\dota\steam.inf" "dota_dump\game\dota\steam.inf" && exit
 
 :: empty the git
 wsl rm -rf dota_dump/
