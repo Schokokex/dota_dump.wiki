@@ -1,15 +1,16 @@
 ```cmd
-:: requires any wsl with git and openssh token
-:: .filenames.txt could potentially copy any file on the computer
 @echo off
 cd %~dp0
 SETLOCAL
+
+:: check for dota update
+comp /m "C:\Program Files (x86)\Steam\steamapps\common\dota 2 beta\game\dota\steam.inf" "steam.inf" && exit
+wsl cp "/mnt/c/Program Files (x86)/Steam/steamapps/common/dota 2 beta/game/dota/steam.inf" "./steam.inf"
 
 :: empty the git
 wsl rm -rf dota_dump/
 wsl git clone ssh://git@github.com/Jochnickel/dota_dump
 wsl rm -rf dota_dump/*
-
 
 :: run dota2, which will create dump files
 wsl rm -rf "/mnt/c/Program Files (x86)/Steam/steamapps/common/dota 2 beta/game/dota_addons/dota_dump/"
@@ -36,3 +37,4 @@ wsl cp -r "/mnt/c/Program Files (x86)/Steam/steamapps/common/dota 2 beta/game/do
 wsl cd dota_dump; git add .; git commit -m "Auto-Update from `date`"; git push
 
 ::
+timeout /T 15
